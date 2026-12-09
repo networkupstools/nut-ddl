@@ -12,9 +12,12 @@
 # Monitoring, the battery test and the real on-battery / low-battery / FSD sequence work.
 #
 # Data in this dump comes from NUT 2.8.4 (Ubuntu 26.04 package `2.8.4+really-2`).
-# On 2.8.4 the unit had been running for less than a day when this dump was taken,
-# with no stale data or reconnects so far. The long-term observations below come from
-# about a year on NUT 2.7.4 (Ubuntu 22.04) with the same `ups.conf`, including several
+# On 2.8.4 the driver had been running for under an hour when this dump was taken.
+# About an hour after it started, it began logging occasional
+# `nut_libusb_get_report: Input/Output Error` followed by "Reconnecting" (4 episodes in the
+# next 10 minutes). Each recovered within 10-20 s, and `upsd` never reported the data as stale.
+# This is still being investigated, see the REPORT link. The long-term observations below come
+# from about a year on NUT 2.7.4 (Ubuntu 22.04) with the same `ups.conf`, including several
 # real outages that ended in an automatic shutdown on low battery.
 #
 # Notes:
@@ -23,7 +26,8 @@
 #   repeatedly on NUT 2.7.4 (53 "data is stale" events in about 3 days, only 3 of them
 #   recovered by themselves). After setting `pollinterval = 10` there were no stale events
 #   in the following ~12 months. See the REPORT link above. NUT 2.8.4 also defaults
-#   `pollfreq` to 12 for CPS devices and suggests the `pollonly` flag; we did not need `pollonly`.
+#   `pollfreq` to 12 for CPS devices (2.7.4 used the generic default of 30) and suggests the
+#   `pollonly` flag. We did not need `pollonly` on 2.7.4; on 2.8.4 it has not been tried yet.
 # * A `libusb_get_string: error sending control message: Broken pipe` message showed up about
 #   2-3 times a day on 2.7.4 and never caused stale data or a reconnect.
 # * During a quick self-test the UPS reports `OL DISCHRG`, then `OL CHRG` (see `ups.status`
