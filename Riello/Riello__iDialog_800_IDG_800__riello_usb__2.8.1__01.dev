@@ -1,0 +1,117 @@
+# DEVICE:COMMENT:
+# Riello iDialog IDG 800 (800 VA / 480 W, offline, 4x IEC C13 outlets, all on battery),
+# USB 04b4:5500 (Cypress HID->COM bridge), driver riello_usb from NUT 2.8.1 (Debian 13).
+# Firmware SWM038-01-04 (the older report in this library has SWM038-01-00).
+# Battery replaced with a CSB HR1234W F2 (12 V, ~9 Ah) in December 2026.
+#
+# The values below were checked by decoding the raw "RS" (status) frame captured
+# with "riello_usb -DDDDD": the driver parses the frame correctly; the zero load
+# and the missing battery/temperature data come from the UPS itself.
+#
+# Tested and working: on-line/on-battery status (pulled the mains plug for 27 s:
+# OB, battery.voltage fell from 13.1 V to 12.3 V, back to OL CHRG when power returned),
+# test.battery.start (with a worn battery the UPS raised RB within 5 s; with the new
+# battery it passed without RB).
+#
+# ups.conf used:
+#   [ups]
+#     driver = riello_usb
+#     port = auto
+#     vendorid = 04B4
+#     productid = 5500
+#     pollinterval = 15
+# (pollinterval is ignored by riello_usb 2.8.1, see driver.parameter.pollinterval below)
+# DEVICE:EOC
+
+battery.capacity: 7	#COMMENT: Nominal value stored in the UPS; it does not follow the installed battery (a 9 Ah HR1234W also reports 7).
+battery.voltage: 13.5
+battery.voltage.nominal: 12
+device.mfr: RPS S.p.a.
+device.model: UNV1
+device.serial:
+device.type: ups
+driver.debug: 0
+driver.flag.allow_killpower: 0
+driver.name: riello_usb
+driver.parameter.pollinterval: 2	#BAD: ups.conf sets pollinterval = 15, but upsdrv_updateinfo() resets poll_interval to 2 on every poll.
+driver.parameter.port: auto
+driver.parameter.productid: 5500
+driver.parameter.synchronous: auto
+driver.parameter.vendorid: 04B4
+driver.state: quiet
+driver.version: 2.8.1
+driver.version.internal: 0.11
+driver.version.usb: libusb-1.0.28 (API: 0x100010a)
+input.bypass.frequency: 409.50	#BAD: The UPS sends 0xFFF (not available); no bypass on this model.
+input.bypass.voltage: 4095	#BAD: The UPS sends 0xFFF (not available); no bypass on this model.
+input.frequency: 50.00
+input.voltage: 228
+output.frequency: 50.00
+output.frequency.nominal: 50.0
+output.L1.current: 0
+output.L1.power: 0
+output.L1.realpower: 0
+output.L2.current: 0	#COMMENT: Single-phase model.
+output.L2.power: 0	#COMMENT: Single-phase model.
+output.L2.realpower: 0	#COMMENT: Single-phase model.
+output.L3.current: 0	#COMMENT: Single-phase model.
+output.L3.power: 0	#COMMENT: Single-phase model.
+output.L3.realpower: 0	#COMMENT: Single-phase model.
+output.power.percent: 0
+output.voltage: 224
+output.voltage.nominal: 230
+ups.delay.reboot: 5
+ups.delay.shutdown: 5
+ups.firmware: SWM038-01-04
+ups.load: 0
+ups.mfr: RPS S.p.a.
+ups.model: UNV1
+ups.power.nominal: 800
+ups.productid: 5500
+ups.realpower.nominal: 480
+ups.serial:
+ups.status: OL
+ups.vendorid: 04b4
+
+# ups.load:COMMENT:
+# The UPS reports 0 % for small loads; it is the value of the Pout field in the
+# raw "RS" frame (bytes "00"), not a parsing error. Same unit, same firmware:
+#
+# ----
+# small network rack (mini PC, 4-bay NAS, ONT, router; estimated 50-70 W):  0 %
+#   (also 0 % while on battery)
+# same rack + 55" TV in standby:                                            11-13 %
+# same rack + TV booting:                                                   15-17 %
+# same rack + TV on:                                                        27-31 %
+# HPE MicroServer Gen10 Plus alone (estimated ~235 W):                      49 %
+# ----
+#
+# So the UPS only starts reporting the load above roughly 10 % (~50 W) and the
+# readings are plausible above that. Below the threshold NUT cannot estimate
+# runtime from the load.
+# ups.load:EOC
+
+# battery.charge:COMMENT:
+# Not published: in the "RS" frame the UPS sends 0xFF for the battery charge, 0xFFF
+# for the runtime and 0xFF for the temperature (all "not available"). The driver
+# correctly skips them (older versions published 255). Setting "localcalculation"
+# in ups.conf makes the driver estimate battery.charge and battery.runtime.
+# battery.charge:EOC
+
+#RW:driver.debug:NUMBER
+#RW:driver.flag.allow_killpower:NUMBER
+#RW:ups.delay.reboot:STRING:3
+#RW:ups.delay.shutdown:STRING:3
+
+#CMD:driver.killpower
+#CMD:driver.reload
+#CMD:driver.reload-or-error
+#CMD:driver.reload-or-exit
+#CMD:load.off
+#CMD:load.off.delay
+#CMD:load.on
+#CMD:load.on.delay
+#CMD:shutdown.return
+#CMD:shutdown.stop
+#CMD:test.battery.start	#COMMENT: Works; raises RB within seconds when the battery is worn.
+#CMD:test.panel.start
